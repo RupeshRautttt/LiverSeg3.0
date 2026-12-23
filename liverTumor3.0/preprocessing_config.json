@@ -1,0 +1,36 @@
+{
+  "description": "Apply EXACTLY these steps to a CT volume before feeding the model. Nothing is resized.",
+  "input_orientation": "Volume as numpy array (Z, Y, X) from SimpleITK.GetArrayFromImage; the model runs slice by slice along Z",
+  "hu_window": [
+    -100,
+    250
+  ],
+  "steps": [
+    "clip HU values to hu_window",
+    "scale linearly to 0-255 and round to uint8:  (hu - hu_min) / (hu_max - hu_min) * 255",
+    "build 5-channel input for slice z: channels = slices [z-2, z-1, z, z+1, z+2] (edges clamped); divide by 255 -> float32 in [0, 1]",
+    "zero-pad height/width up to a multiple of pad_multiple (32); run the full slice through the fully-convolutional model",
+    "crop the padding off, argmax over the 3 softmax channels",
+    "optional post-processing: keep only the largest 3D connected component of (mask > 0)"
+  ],
+  "context_slices": 5,
+  "pad_multiple": 32,
+  "input_range": [
+    0.0,
+    1.0
+  ],
+  "native_slice_size": 512,
+  "model_input_shape": [
+    null,
+    null,
+    null,
+    5
+  ],
+  "model_output_shape": [
+    null,
+    null,
+    null,
+    3
+  ],
+  "postprocess_largest_component": true
+}

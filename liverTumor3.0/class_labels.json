@@ -1,0 +1,25 @@
+{
+  "classes": {
+    "0": "background",
+    "1": "liver",
+    "2": "tumor"
+  },
+  "colors_rgb": {
+    "0": [
+      0,
+      0,
+      0
+    ],
+    "1": [
+      230,
+      57,
+      70
+    ],
+    "2": [
+      255,
+      221,
+      51
+    ]
+  },
+  "note": "Class 1 is liver parenchyma, class 2 is tumor (lies inside the liver). Whole liver = class 1 + class 2."
+}

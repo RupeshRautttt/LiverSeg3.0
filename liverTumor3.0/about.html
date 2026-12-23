@@ -1,0 +1,247 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Model card — LiverSeg 3.0</title>
+<meta name="description" content="Model card for LiverSeg 3.0: architecture, training setup, preprocessing, intended use and limitations.">
+<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'><rect width='32' height='32' rx='10' fill='%23059669'/><circle cx='16' cy='16' r='7' fill='%23FFFFFF'/></svg>">
+<link rel="preconnect" href="https://api.fontshare.com">
+<link href="https://api.fontshare.com/v2/css?f[]=general-sans@500,600,700&f[]=satoshi@400,500,700&display=swap" rel="stylesheet">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;600&family=Plus+Jakarta+Sans:wght@500;600;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="css/styles.css?v=3.2">
+</head>
+<body>
+<a class="skip-link" href="#main">Skip to content</a>
+
+<div class="app-shell">
+  <div class="sidebar-backdrop" id="sidebar-backdrop" aria-hidden="true"></div>
+
+  <aside class="sidebar" id="sidebar" aria-label="Primary navigation">
+    <div class="sidebar-top">
+      <a class="brand" href="index.html" aria-label="LiverSeg home">
+        <span class="brand-mark" aria-hidden="true">
+          <svg viewBox="0 0 24 24" fill="currentColor"><path d="M3.4 7.6c2.9-2.7 7.6-3.7 12.4-2.9 3.9.7 6.2 2.6 5.2 5-.8 2.1-3.2 3.8-6.3 4.6-3.5 1-7.2.5-9.7-1.6C2.8 10.8 1.7 9 3.4 7.6Z"/><path d="M9.5 14.9c.5 2.2-.6 4.2-2.2 4.6-1.2.3-2.1-.6-1.9-1.9.2-1.2 1-2.4 1.6-3.4.3-.5 1.1-.4 1.4.1l1.1.6Z" opacity=".75"/></svg>
+        </span>
+        <span class="brand-text">LiverSeg<small>CT segmentation</small></span>
+      </a>
+    </div>
+
+    <p class="sidebar-label">Workspace</p>
+    <nav class="nav" id="site-nav" aria-label="Main">
+      <a href="index.html">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="3" width="7" height="9" rx="2"/><rect x="14" y="3" width="7" height="5" rx="2"/><rect x="14" y="12" width="7" height="9" rx="2"/><rect x="3" y="16" width="7" height="5" rx="2"/></svg>
+        <span>Overview</span>
+      </a>
+      <a href="try.html">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 16V4"/><path d="M7 9l5-5 5 5"/><rect x="3" y="16" width="18" height="4" rx="1.5"/></svg>
+        <span>Try it</span>
+      </a>
+      <a href="results.html">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 3v18h18"/><path d="M7 14l4-4 4 3 5-6"/></svg>
+        <span>Results</span>
+      </a>
+      <a href="about.html">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M14 3H7a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V8z"/><path d="M14 3v5h5"/><path d="M9 13h6M9 17h4"/></svg>
+        <span>Model card</span>
+      </a>
+    </nav>
+
+    <div class="sidebar-section">
+      <p class="sidebar-label">Sections</p>
+      <div class="sidebar-links">
+        <a href="#specs">Specifications <span>→</span></a>
+        <a href="#preprocessing">Preprocessing <span>→</span></a>
+        <a href="#limits">Limits <span>→</span></a>
+        <a href="#run">Run it <span>→</span></a>
+      </div>
+    </div>
+
+    <div class="sidebar-bottom">
+      <div class="status-card">
+        <div class="status-card-head">
+          <span class="pulse-dot" aria-hidden="true"></span>
+          <span>Config Locked</span>
+        </div>
+        <p>Training &amp; inference share one <code>preprocessing_config.json</code>.</p>
+      </div>
+      <div class="disclaimer-pill">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" width="15" height="15" aria-hidden="true"><path d="M12 3l9 16H3z"/><path d="M12 9v4M12 16.5v.5"/></svg>
+        <span>Research &amp; education only</span>
+      </div>
+    </div>
+  </aside>
+
+  <div class="main-area">
+    <header class="site-header">
+      <div class="header-inner">
+        <div class="header-left">
+          <button class="nav-toggle" type="button" aria-expanded="false" aria-controls="sidebar" aria-label="Toggle navigation">
+            <span></span><span></span><span></span>
+          </button>
+          <div class="header-title-stack">
+            <span class="header-title">Model Card</span>
+            <span class="header-subtitle">Architecture, preprocessing, intended use &amp; limitations</span>
+          </div>
+        </div>
+        <div class="header-utils">
+          <a class="header-search-pill" href="#limits">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" width="14" height="14" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 8v4l2 2"/></svg>
+            <span>Known Limits</span>
+          </a>
+          <a class="btn btn-primary btn-sm" href="try.html">Run a scan <span class="arrow" aria-hidden="true">→</span></a>
+        </div>
+      </div>
+    </header>
+
+    <main id="main">
+      <div class="container page-wrap">
+        <div class="card reveal" style="padding:26px 28px">
+          <p class="eyebrow" style="margin-bottom:12px"><span class="dot"></span> Model card · v3.0</p>
+          <h1>How the model was made</h1>
+          <p class="lede">A 2.5D residual U-Net trained from scratch on 98 abdominal CT scans, validated on 13 and tested on 20. Everything on this page comes from the training run itself.</p>
+          <ul class="anchor-list">
+            <li><a href="#specs">Specifications</a></li>
+            <li><a href="#preprocessing">Preprocessing</a></li>
+            <li><a href="#limits">Limits</a></li>
+            <li><a href="#run">Run it</a></li>
+          </ul>
+        </div>
+
+        <section id="specs" style="scroll-margin-top:92px">
+          <dl class="spec-grid reveal">
+            <div class="spec"><dt>Architecture</dt><dd>2.5D residual U-Net<small>depth 5 · base 32 filters · max 512</small></dd></div>
+            <div class="spec"><dt>Input</dt><dd>5 × 512 × 512<small>5 adjacent axial slices, 32-pixel padding</small></dd></div>
+            <div class="spec"><dt>Output</dt><dd>3 classes<small>background · liver · tumor</small></dd></div>
+            <div class="spec"><dt>Parameters</dt><dd>21,495,939<small>float32 weights</small></dd></div>
+            <div class="spec"><dt>Dataset</dt><dd>131 CT scans<small>MSD Task03 Liver (LiTS)</small></dd></div>
+            <div class="spec"><dt>Split</dt><dd>98 / 13 / 20<small>train / validation / test</small></dd></div>
+            <div class="spec"><dt>Training</dt><dd>150 epochs<small>6.98 h on one GPU · best at 91</small></dd></div>
+            <div class="spec"><dt>Loss</dt><dd>CE + soft Dice<small>tumor weighted 2×</small></dd></div>
+            <div class="spec"><dt>Optimizer</dt><dd>Adam<small>warmup then cosine, 1e-3 → 1e-6</small></dd></div>
+            <div class="spec"><dt>Batch size</dt><dd>12 patches<small>256² patches, 400 steps per epoch</small></dd></div>
+          </dl>
+        </section>
+
+        <section id="preprocessing" style="scroll-margin-top:92px">
+          <div class="split-70-30">
+            <div class="panel reveal">
+              <p class="kicker">Deterministic Pipeline</p>
+              <h2>Preprocessing, exactly</h2>
+              <p class="sub">The inference code and the training code share one config file. Change a step here and the numbers above stop applying.</p>
+              <ol class="list">
+                <li><b>Clip</b> Hounsfield units to −100 … 250.</li>
+                <li><b>Scale</b> linearly to 0–255 and round to uint8, one slice at a time.</li>
+                <li><b>Stack</b> slices z−2 … z+2 as 5 channels, edges clamped, then divide by 255.</li>
+                <li><b>Pad</b> height and width up to a multiple of 32 — no resizing anywhere.</li>
+                <li><b>Predict</b> the full slice, crop the padding, take the argmax.</li>
+                <li><b>Clean</b> by keeping only the largest 3D connected component.</li>
+                <li><b>Measure doubt</b> with the normalized Shannon entropy of the three class scores, 0 = sure, 1 = unsure, and show it as a heatmap.</li>
+              </ol>
+            </div>
+
+            <div style="display:flex;flex-direction:column;gap:18px">
+              <div class="callout callout--info reveal">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 11v5M12 7.5v.5"/></svg>
+                <p>Because nothing is resized, thin structures and small lesions keep their original pixels. That is the main change from v1, which resized every slice to 256². v3 keeps this pipeline exactly as it was in v2 — only the website changed.</p>
+              </div>
+              <div class="table-wrap reveal stagger-1">
+                <table>
+                  <thead><tr><th>Colour</th><th>Class</th><th class="num">Value</th></tr></thead>
+                  <tbody>
+                    <tr><td><i class="swatch" style="background:#0F172A;border:1px solid #475569"></i> Background</td><td>Outside liver</td><td class="num">0</td></tr>
+                    <tr><td><i class="swatch swatch--liver"></i> Liver</td><td>Parenchyma</td><td class="num">1</td></tr>
+                    <tr><td><i class="swatch swatch--tumor"></i> Tumor</td><td>Inside liver</td><td class="num">2</td></tr>
+                  </tbody>
+                </table>
+              </div>
+            </div>
+          </div>
+        </section>
+
+        <section id="limits" style="scroll-margin-top:92px">
+          <div class="section-head reveal">
+            <p class="kicker">Safety &amp; Scope</p>
+            <h2>Intended use and limits</h2>
+            <p>Read this before you trust a mask.</p>
+          </div>
+          <div class="card-grid">
+            <article class="card reveal">
+              <div class="card-icon" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M9 12l2 2 4-4"/><circle cx="12" cy="12" r="9"/></svg></div>
+              <h3>Intended use</h3>
+              <p>Research, teaching and prototyping. A way to show how a segmentation model behaves on real CT volumes.</p>
+            </article>
+            <article class="card reveal stagger-1">
+              <div class="card-icon card-icon--amber" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M12 3l9 16H3z"/><path d="M12 9v4M12 16.5v.5"/></svg></div>
+              <h3>Not a medical device</h3>
+              <p>No regulatory review, no clinical validation. Never use it for diagnosis, staging, surgery planning or treatment decisions.</p>
+            </article>
+            <article class="card reveal stagger-2">
+              <div class="card-icon card-icon--sky" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M4 6h16M4 12h16M4 18h10"/></svg></div>
+              <h3>Domain shift</h3>
+              <p>All 131 scans come from one public dataset, portal-venous phase. Other scanners, phases, contrast protocols and pathologies can degrade the output without warning.</p>
+            </article>
+            <article class="card reveal stagger-3">
+              <div class="card-icon card-icon--rose" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><circle cx="12" cy="12" r="9"/><path d="M12 8v4l3 2"/></svg></div>
+              <h3>Tumor is weak</h3>
+              <p>Mean tumor Dice 0.537 with SD 0.348. Small, low-contrast or multifocal lesions are often missed or merged. This matches published models, but it stays a limit.</p>
+            </article>
+            <article class="card reveal stagger-4">
+              <div class="card-icon card-icon--sky" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M4 16h16"/><path d="M4 12h10"/><path d="M4 8h5"/></svg></div>
+              <h3>Uncertainty is a guide, not a check</h3>
+              <p>The heatmap shows where the three class scores are close to each other, as normalized entropy from 0 to 1. A low value near a missed lesion means the model is wrong and sure. A high value does not prove a lesion is there.</p>
+            </article>
+          </div>
+        </section>
+
+        <section id="run" style="scroll-margin-top:92px">
+          <div class="section-head reveal">
+            <p class="kicker">Two ways in</p>
+            <h2>Run it yourself</h2>
+            <p>Two ways in: the web server in this folder, or the command line script that ships with the model.</p>
+          </div>
+          <div class="split-50-50">
+            <div class="panel reveal">
+              <h2>Web server</h2>
+              <p class="sub">Serves this site and adds <code>/api/segment</code></p>
+              <pre class="code"><code># put liver_segmentation_unet.keras next to server.py
+pip install -r requirements.txt
+python server.py
+# open http://127.0.0.1:8000</code></pre>
+              <p class="note">TensorFlow 2.21 needs Python 3.10–3.13. On a CPU expect several minutes per volume.</p>
+            </div>
+            <div class="panel reveal stagger-1">
+              <h2>Command line</h2>
+              <p class="sub">Batch friendly, no browser</p>
+              <pre class="code"><code>python inference.py \
+  --ct scan.nii.gz \
+  --out mask.nii.gz</code></pre>
+              <p class="note">Prints live, tumor and whole-liver volumes in mL as JSON.</p>
+            </div>
+          </div>
+        </section>
+      </div>
+    </main>
+
+    <footer class="site-footer">
+      <div class="container footer-inner">
+        <span>© <span id="year">2026</span> LiverSeg v3.0 · Research and education demo only — not for clinical use or diagnosis</span>
+        <div class="footer-links">
+          <a href="index.html">Overview</a>
+          <a href="try.html">Try it</a>
+          <a href="results.html">Results</a>
+          <a href="about.html">Model card</a>
+        </div>
+      </div>
+    </footer>
+  </div>
+</div>
+
+<script src="js/site.js?v=3.2"></script>
+<script>
+  document.getElementById("year").textContent = new Date().getFullYear();
+</script>
+</body>
+</html>

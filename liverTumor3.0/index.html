@@ -1,0 +1,376 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>LiverSeg 3.0 — liver &amp; tumor segmentation on CT</title>
+<meta name="description" content="A 2.5D residual U-Net that segments liver and tumor from abdominal CT at native resolution, with a held-out test score of 0.959 liver Dice. Research and education only.">
+<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'><rect width='32' height='32' rx='10' fill='%23059669'/><circle cx='16' cy='16' r='7' fill='%23FFFFFF'/></svg>">
+<link rel="preconnect" href="https://api.fontshare.com">
+<link href="https://api.fontshare.com/v2/css?f[]=general-sans@500,600,700&f[]=satoshi@400,500,700&display=swap" rel="stylesheet">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;600&family=Plus+Jakarta+Sans:wght@500;600;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="css/styles.css?v=3.2">
+</head>
+<body>
+<a class="skip-link" href="#main">Skip to content</a>
+
+<div class="app-shell">
+  <div class="sidebar-backdrop" id="sidebar-backdrop" aria-hidden="true"></div>
+
+  <aside class="sidebar" id="sidebar" aria-label="Primary navigation">
+    <div class="sidebar-top">
+      <a class="brand" href="index.html" aria-label="LiverSeg home">
+        <span class="brand-mark" aria-hidden="true">
+          <svg viewBox="0 0 24 24" fill="currentColor"><path d="M3.4 7.6c2.9-2.7 7.6-3.7 12.4-2.9 3.9.7 6.2 2.6 5.2 5-.8 2.1-3.2 3.8-6.3 4.6-3.5 1-7.2.5-9.7-1.6C2.8 10.8 1.7 9 3.4 7.6Z"/><path d="M9.5 14.9c.5 2.2-.6 4.2-2.2 4.6-1.2.3-2.1-.6-1.9-1.9.2-1.2 1-2.4 1.6-3.4.3-.5 1.1-.4 1.4.1l1.1.6Z" opacity=".75"/></svg>
+        </span>
+        <span class="brand-text">LiverSeg<small>CT segmentation</small></span>
+      </a>
+    </div>
+
+    <p class="sidebar-label">Workspace</p>
+    <nav class="nav" id="site-nav" aria-label="Main">
+      <a href="index.html">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="3" width="7" height="9" rx="2"/><rect x="14" y="3" width="7" height="5" rx="2"/><rect x="14" y="12" width="7" height="9" rx="2"/><rect x="3" y="16" width="7" height="5" rx="2"/></svg>
+        <span>Overview</span>
+      </a>
+      <a href="try.html">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 16V4"/><path d="M7 9l5-5 5 5"/><rect x="3" y="16" width="18" height="4" rx="1.5"/></svg>
+        <span>Try it</span>
+      </a>
+      <a href="results.html">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 3v18h18"/><path d="M7 14l4-4 4 3 5-6"/></svg>
+        <span>Results</span>
+      </a>
+      <a href="about.html">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M14 3H7a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V8z"/><path d="M14 3v5h5"/><path d="M9 13h6M9 17h4"/></svg>
+        <span>Model card</span>
+      </a>
+    </nav>
+
+    <div class="sidebar-section">
+      <p class="sidebar-label">Reference</p>
+      <div class="sidebar-links">
+        <a href="#whats-new">What is new in v3 <span>→</span></a>
+        <a href="results.html#curves">Training curves <span>→</span></a>
+        <a href="results.html#per-case">Per-patient scores <span>→</span></a>
+        <a href="about.html#limits">Limitations <span>→</span></a>
+      </div>
+    </div>
+
+    <div class="sidebar-bottom">
+      <div class="status-card">
+        <div class="status-card-head">
+          <span class="pulse-dot" aria-hidden="true"></span>
+          <span>Pipeline Verified</span>
+        </div>
+        <p>2.5D Residual U-Net · native 512² CT slices · MSD Task03 (LiTS).</p>
+      </div>
+      <div class="disclaimer-pill">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" width="15" height="15" aria-hidden="true"><path d="M12 3l9 16H3z"/><path d="M12 9v4M12 16.5v.5"/></svg>
+        <span>Research &amp; education only</span>
+      </div>
+    </div>
+  </aside>
+
+  <div class="main-area">
+    <header class="site-header">
+      <div class="header-inner">
+        <div class="header-left">
+          <button class="nav-toggle" type="button" aria-expanded="false" aria-controls="sidebar" aria-label="Toggle navigation">
+            <span></span><span></span><span></span>
+          </button>
+          <div class="header-title-stack">
+            <span class="header-title">Overview</span>
+            <span class="header-subtitle">LiverSeg 3.0 · 2.5D Residual U-Net on Abdominal CT</span>
+          </div>
+        </div>
+        <div class="header-utils">
+          <a class="header-search-pill" href="#pipeline">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" width="14" height="14" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg>
+            <span>5-Slice Pipeline</span>
+          </a>
+          <div class="header-avatar" title="LiverSeg v3.0 Research Demo">
+            LS
+            <span class="notif-dot" aria-hidden="true"></span>
+          </div>
+          <a class="btn btn-primary btn-sm" href="try.html">Run a scan <span class="arrow" aria-hidden="true">→</span></a>
+        </div>
+      </div>
+    </header>
+
+    <main id="main">
+      <div class="container page-wrap">
+        <!-- Top Row: 4-Column Bento Stats Grid -->
+        <section aria-label="Headline model statistics">
+          <div class="stats-grid">
+            <article class="bento-stat bento-stat--featured reveal">
+              <div class="stat-kicker">Liver Dice Score</div>
+              <div class="stat-value"><span data-count="0.959" data-decimals="3">0.959</span></div>
+              <p class="stat-footer">SD 0.013 · median 0.959 · IoU 0.922</p>
+            </article>
+            <article class="bento-stat reveal stagger-1">
+              <div class="stat-kicker">Tumor Dice Score</div>
+              <div class="stat-value"><span data-count="0.537" data-decimals="3">0.537</span></div>
+              <p class="stat-footer">Median 0.703 · read as hint only</p>
+            </article>
+            <article class="bento-stat reveal stagger-2">
+              <div class="stat-kicker">CT Scans Trained</div>
+              <div class="stat-value"><span data-count="131" data-decimals="0">131</span></div>
+              <p class="stat-footer">98 train · 13 val · 20 held-out test</p>
+            </article>
+            <article class="bento-stat reveal stagger-3">
+              <div class="stat-kicker">Model Parameters</div>
+              <div class="stat-value">21.5M</div>
+              <p class="stat-footer">5 × 512² native CT resolution</p>
+            </article>
+          </div>
+        </section>
+
+        <!-- Hero Bento + Dark Slate (#0F172A) CT Slice Preview -->
+        <section class="hero-bento" aria-label="Model introduction">
+          <div class="hero-card reveal">
+            <p class="eyebrow"><span class="dot"></span> Model v3.0 · research demo</p>
+            <h1>Liver and tumor masks at <span class="grad">native CT resolution</span>.</h1>
+            <p class="lede">A 2.5D residual U-Net reads five adjacent axial slices and returns a per-voxel mask for liver and tumor, at the full 512&nbsp;×&nbsp;512 slice size of the scan. No resizing, no interpolation loss.</p>
+            <div class="cta-row">
+              <a class="btn btn-primary" href="try.html">Try it with a scan <span class="arrow" aria-hidden="true">→</span></a>
+              <a class="btn btn-ghost" href="results.html">See the test results</a>
+              <a class="pill pill--new" href="#whats-new">New in v3</a>
+            </div>
+            <p class="hero-note">Research and education only. Not a medical device, and not for diagnosis.</p>
+          </div>
+
+          <div class="scan-card reveal stagger-1" aria-hidden="true">
+            <div class="scan-head"><span class="live"></span> Inference preview <span class="mono">axial · 512²</span></div>
+            <div class="scan-frame">
+              <div class="slice slice--soft"></div>
+              <div class="slice"></div>
+              <div class="scan-grid"></div>
+            </div>
+            <div class="scan-caption">
+              <span>HU window −100 … 250</span>
+              <span class="legend">
+                <span><i class="swatch swatch--liver"></i>Liver</span>
+                <span><i class="swatch swatch--tumor"></i>Tumor</span>
+              </span>
+            </div>
+          </div>
+        </section>
+
+        <!-- Main 70/30 Split Section -->
+        <div class="split-70-30">
+          <div style="display:flex;flex-direction:column;gap:28px;min-width:0">
+            <!-- What is new in v3 -->
+            <section id="whats-new" aria-labelledby="news" style="scroll-margin-top:92px">
+              <div class="section-head reveal">
+                <p class="kicker">Version 3.0</p>
+                <h2 id="news">What is new in v3</h2>
+                <p>Same model, same weights and same test scores as v2. v3 changes how the site explains the work, how it looks, and what you can do with a result.</p>
+              </div>
+              <div class="card-grid">
+                <article class="card reveal">
+                  <span class="card-tag">01 · Layout</span>
+                  <h3>A clearer reading order</h3>
+                  <p>The overview now says first what the tool does, then how it works, then how well it works, and only then asks you to upload. Every page starts with the same short summary.</p>
+                </article>
+                <article class="card reveal stagger-1">
+                  <span class="card-tag">02 · Look</span>
+                  <h3>Clean clinical clarity</h3>
+                  <p>Crisp slate surfaces and emerald verification markers keep metrics readable, while CT scan viewports stay inside dark slate (#0F172A) frames so greyscale scans never wash out.</p>
+                </article>
+                <article class="card reveal stagger-2">
+                  <span class="card-tag">03 · Honesty</span>
+                  <h3>Weak parts stay visible</h3>
+                  <p>Tumor Dice is 0.537 and it is stated on the first screen, next to the liver score. The limits page is one click away from every result.</p>
+                </article>
+                <article class="card reveal stagger-3">
+                  <span class="card-tag">04 · Uncertainty</span>
+                  <h3>You can see where it hesitates</h3>
+                  <p>The workbench keeps the softmax scores instead of throwing them away. A second view turns them into a heatmap inside the predicted liver and tumor: blue where the model is sure, red where it is not. The result panel also gives a mean score for the whole scan, for the liver and for the tumor.</p>
+                </article>
+                <article class="card reveal">
+                  <span class="card-tag">05 · Morphology</span>
+                  <h3>The tumor shape, measured</h3>
+                  <p>A new card counts the lesions and measures the largest diameter, surface area, sphericity, compactness and centroid. For a NIfTI volume the numbers are in millimetres. These are shape numbers, not a cancer grade.</p>
+                </article>
+                <article class="card reveal stagger-1">
+                  <span class="card-tag">06 · Tumor burden</span>
+                  <h3>Burden and remnant in one bar</h3>
+                  <p>Tumor volume divided by whole-liver volume gives the tumor burden in percent. The rest is the healthy remnant. One bar shows both shares, so the two millilitre numbers become one clear picture.</p>
+                </article>
+                <article class="card reveal stagger-2">
+                  <span class="card-tag">07 · Demo cases</span>
+                  <h3>One click, no upload</h3>
+                  <p>Three saved cases sit on the Try it page: case 90, case 49 and case 13. Each one loads a finished answer from a real test slice, with the mask, the uncertainty heatmap and the measurements already there. No file to find, no model run.</p>
+                </article>
+                <article class="card reveal stagger-3">
+                  <span class="card-tag">08 · Report</span>
+                  <h3>A one-page case summary</h3>
+                  <p>Press <b>Export case summary (PDF)</b> after a run. The print view keeps only the slice image, the measurements, the tumor burden and the research warning, on one A4 page. Save it as a PDF from the print dialog.</p>
+                </article>
+              </div>
+            </section>
+
+            <!-- One upload, four answers -->
+            <section aria-labelledby="what">
+              <div class="section-head reveal">
+                <p class="kicker">Capabilities</p>
+                <h2 id="what">One upload, seven answers</h2>
+                <p>The pipeline takes a NIfTI CT volume in Hounsfield units and returns a mask, volumes in millilitres, a slice preview you can scroll through, and the shape, burden and report built from them.</p>
+              </div>
+              <div class="card-grid">
+                <article class="card reveal">
+                  <div class="card-icon" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><path d="M4 16c2-4 5-6 8-6s5 2 6 5"/><path d="M4 8c3-2 7-3 11-2"/><circle cx="15.5" cy="10.5" r="1.6" fill="currentColor" stroke="none"/></svg></div>
+                  <h3>Segment</h3>
+                  <p>Labels liver parenchyma (class 1) and tumor (class 2) from the scan, then keeps the largest 3D connected component.</p>
+                </article>
+                <article class="card reveal stagger-1">
+                  <div class="card-icon card-icon--sky" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><path d="M4 19V5"/><path d="M4 19h16"/><path d="M7 15l4-5 3 3 4-6"/></svg></div>
+                  <h3>Measure</h3>
+                  <p>Liver, tumor and whole-liver volumes in millilitres, computed from the voxel spacing of your own scan.</p>
+                </article>
+                <article class="card reveal stagger-2">
+                  <div class="card-icon" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><rect x="3" y="4" width="18" height="16" rx="2"/><path d="M3 10h18M9 10v10"/></svg></div>
+                  <h3>Inspect</h3>
+                  <p>Scroll through axial slices with the mask drawn in the class colours, right next to the original CT.</p>
+                </article>
+                <article class="card reveal stagger-3">
+                  <div class="card-icon" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><ellipse cx="12" cy="12" rx="8" ry="5.5"/><ellipse cx="12" cy="12" rx="8" ry="5.5" transform="rotate(60 12 12)"/></svg></div>
+                  <h3>Describe shape</h3>
+                  <p>Lesion count, largest diameter, surface area, sphericity and compactness for each predicted tumor, in millimetres for a NIfTI volume.</p>
+                </article>
+                <article class="card reveal">
+                  <div class="card-icon card-icon--sky" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><path d="M4 17h16"/><path d="M4 11h10"/><circle cx="17.5" cy="11" r="1.6" fill="currentColor" stroke="none"/></svg></div>
+                  <h3>Show burden</h3>
+                  <p>Tumor volume as a percent of the whole liver, next to the healthy remnant. One bar turns two millilitre numbers into a share you can read at a glance.</p>
+                </article>
+                <article class="card reveal stagger-1">
+                  <div class="card-icon card-icon--sky" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><path d="M12 3v12"/><path d="M7 10l5 5 5-5"/><path d="M4 19h16"/></svg></div>
+                  <h3>Download</h3>
+                  <p>The prediction as a NIfTI mask with values 0 / 1 / 2, in the same geometry as the upload, ready for any viewer.</p>
+                </article>
+                <article class="card reveal stagger-2">
+                  <div class="card-icon" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><path d="M6 3h9l4 4v14H6z"/><path d="M15 3v4h4"/><path d="M9 13h6M9 17h6"/></svg></div>
+                  <h3>Export a report</h3>
+                  <p>A one-page case summary with the slice image, the measurements, the tumor burden and the research warning. Save it as a PDF from the print dialog.</p>
+                </article>
+              </div>
+            </section>
+
+            <!-- How well it works -->
+            <section aria-labelledby="numbers">
+              <div class="section-head reveal">
+                <p class="kicker">Validation</p>
+                <h2 id="numbers">How well it works</h2>
+                <p>Per-patient 3D Dice on 20 held-out scans, at original resolution. Reported as measured, including the weak part.</p>
+              </div>
+              <div class="metric-row">
+                <div class="metric-card reveal">
+                  <header><i class="swatch swatch--liver"></i> Liver</header>
+                  <div class="metric-value"><span data-count="0.959" data-decimals="3">0.959</span><small>Dice</small></div>
+                  <p class="metric-sub">SD 0.013 · median 0.959 · IoU 0.922</p>
+                  <div class="bar bar--liver"><i data-width="95.9%"></i></div>
+                </div>
+                <div class="metric-card reveal stagger-1">
+                  <header><i class="swatch swatch--tumor"></i> Tumor</header>
+                  <div class="metric-value"><span data-count="0.537" data-decimals="3">0.537</span><small>Dice</small></div>
+                  <p class="metric-sub">SD 0.348 · median 0.703 · IoU 0.440</p>
+                  <div class="bar bar--tumor"><i data-width="53.7%"></i></div>
+                </div>
+                <div class="metric-card reveal stagger-2">
+                  <header><i class="swatch" style="background:var(--sky)"></i> Whole liver</header>
+                  <div class="metric-value"><span data-count="0.964" data-decimals="3">0.964</span><small>Dice</small></div>
+                  <p class="metric-sub">SD 0.017 · median 0.971 · IoU 0.931</p>
+                  <div class="bar bar--whole"><i data-width="96.4%"></i></div>
+                </div>
+              </div>
+
+              <div class="callout reveal" style="margin-top:18px">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><path d="M12 3l9 16H3z"/><path d="M12 9v4M12 16.5v.5"/></svg>
+                <p><strong>Tumor masks are approximate.</strong> A mean Dice of 0.537 with a spread of ±0.35 means small or low-contrast lesions are often missed. The median is much higher than the mean, so a handful of patients carry most of the error. Read tumor output as a hint, not a measurement.</p>
+              </div>
+            </section>
+          </div>
+
+          <!-- Right 30% Side Column: Status-Timeline Pipeline Widget + Sky-900 CTA -->
+          <aside style="display:flex;flex-direction:column;gap:20px" aria-label="Pipeline details and quick launch">
+            <section class="panel reveal" id="pipeline" style="scroll-margin-top:92px">
+              <p class="kicker">Preprocessing</p>
+              <h2>From scan to mask in five slices</h2>
+              <p class="sub">Fixed by <code>preprocessing_config.json</code>. The model sees exactly this input.</p>
+
+              <div class="timeline-list">
+                <div class="timeline-item timeline-item--emerald">
+                  <span class="timeline-time">Step 01 · Input</span>
+                  <h3 class="timeline-title">Read the CT</h3>
+                  <p class="timeline-sub">NIfTI volume in Hounsfield units, sliced along the Z axis.</p>
+                </div>
+                <div class="timeline-item timeline-item--sky">
+                  <span class="timeline-time">Step 02 · Intensity</span>
+                  <h3 class="timeline-title">Window −100…250</h3>
+                  <p class="timeline-sub">Clip and scale linearly to 0–255 and round to uint8, slice by slice.</p>
+                </div>
+                <div class="timeline-item timeline-item--emerald">
+                  <span class="timeline-time">Step 03 · 2.5D Context</span>
+                  <h3 class="timeline-title">Stack 5 slices</h3>
+                  <p class="timeline-sub">Channels for z−2, z−1, z, z+1, z+2, clamped at volume edges.</p>
+                </div>
+                <div class="timeline-item timeline-item--sky">
+                  <span class="timeline-time">Step 04 · Native Size</span>
+                  <h3 class="timeline-title">Pad to ×32</h3>
+                  <p class="timeline-sub">Height and width padded up to a multiple of 32, then full slice predicted.</p>
+                </div>
+                <div class="timeline-item timeline-item--emerald">
+                  <span class="timeline-time">Step 05 · Output</span>
+                  <h3 class="timeline-title">Argmax &amp; clean</h3>
+                  <p class="timeline-sub">Crop padding, take best of three classes, keep largest component.</p>
+                </div>
+              </div>
+            </section>
+
+            <section class="sky-cta-card reveal stagger-1">
+              <h3>Ready to run your own scan?</h3>
+              <p>Upload a NIfTI CT volume or axial CT slice picture. Every input is checked in the browser before anything is sent.</p>
+              <a class="btn" href="try.html">Open the workbench <span class="arrow" aria-hidden="true">→</span></a>
+              <svg class="ghost-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true"><rect x="3" y="4" width="18" height="16" rx="3"/><path d="M3 10h18M9 10v10"/></svg>
+            </section>
+          </aside>
+        </div>
+      </div>
+    </main>
+
+    <footer class="site-footer">
+      <div class="container footer-inner">
+        <span>© <span id="year">2026</span> LiverSeg v3.0 · Trained on MSD Task03 Liver (LiTS) · Research and education demo only</span>
+        <div class="footer-links">
+          <a href="index.html">Overview</a>
+          <a href="try.html">Try it</a>
+          <a href="results.html">Results</a>
+          <a href="about.html">Model card</a>
+        </div>
+      </div>
+    </footer>
+  </div>
+</div>
+
+<script src="data/project-data.js?v=3.2"></script>
+<script src="js/site.js?v=3.2"></script>
+<script>
+  (function () {
+    document.getElementById("year").textContent = new Date().getFullYear();
+    var bars = document.querySelectorAll(".bar i");
+    var io = new IntersectionObserver(function (entries) {
+      entries.forEach(function (e) {
+        if (e.isIntersecting) {
+          e.target.style.width = e.target.getAttribute("data-width");
+          io.unobserve(e.target);
+        }
+      });
+    }, { threshold: 0.4 });
+    bars.forEach(function (b) { io.observe(b); });
+  })();
+</script>
+</body>
+</html>
